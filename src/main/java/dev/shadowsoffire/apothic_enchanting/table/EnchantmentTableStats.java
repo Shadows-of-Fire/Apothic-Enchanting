@@ -46,13 +46,23 @@ public record EnchantmentTableStats(float eterna, float quanta, float arcana, in
             EnchantmentTableStats::new);
 
     public EnchantmentTableStats(float eterna, float quanta, float arcana, int clues, Set<Holder<Enchantment>> blacklist, boolean treasure, boolean stable) {
-        this.eterna = Mth.clamp(eterna, 0, 100);
-        this.quanta = Mth.clamp(quanta, 0, 100);
-        this.arcana = Mth.clamp(arcana, 0, 100);
+        this.eterna = Mth.clamp(round(eterna), 0, 100);
+        this.quanta = Mth.clamp(round(quanta), 0, 100);
+        this.arcana = Mth.clamp(round(arcana), 0, 100);
         this.clues = Math.max(clues, 0);
         this.blacklist = Collections.unmodifiableSet(blacklist);
         this.treasure = treasure;
         this.stable = stable;
+    }
+
+    /**
+     * Rounds a stat to two decimal places, which is the precision shown to the player.
+     * <p>
+     * Stat values that are not exactly representable (such as 3.3333) sum to just short of the intended total (9.9999 instead of 10),
+     * which would otherwise fail a threshold check while being displayed as having met it.
+     */
+    private static float round(float value) {
+        return Math.round(value * 100F) / 100F;
     }
 
     /**
